@@ -29,8 +29,10 @@ export const onActiveEvent = () => {
   }
 
   if (diagnostics.status === "safe") {
-    const message = `The regular expression \`${regex}\` is safe`;
-    vscode.window.showInformationMessage(message);
+    // 通知には固定の文言を表示する
+    vscode.window.showInformationMessage(
+      "The selected regular expression is safe"
+    );
   }
 
   if (diagnostics.status === "unknown") {
