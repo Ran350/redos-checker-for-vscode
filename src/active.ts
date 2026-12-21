@@ -23,7 +23,7 @@ export const onActiveEvent = () => {
       "ReDoS Checker",
       "ReDoS Checker",
       vscode.ViewColumn.Two,
-      {}
+      { enableScripts: false }
     );
     panel.webview.html = panelHtml(diagnostics);
   }
@@ -38,11 +38,28 @@ export const onActiveEvent = () => {
   }
 };
 
+const escapeHtml = (value: string) =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
 const panelHtml = (diagnostics: VulnerableDiagnostics) => {
   // 先頭か末尾に / がある場合は削除
-  const source = diagnostics.source.replace(/^\//g, "").replace(/\/$/g, "");
+  const source = escapeHtml(
+    diagnostics.source.replace(/^\//g, "").replace(/\/$/g, "")
+  );
+  const status = escapeHtml(diagnostics.status);
+  const complexity = escapeHtml(diagnostics.complexity.summary);
+  const attack = escapeHtml(diagnostics.attack.pattern);
   return `
+    <!DOCTYPE html>
     <html>
+      <head>
+        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';">
+      </head>
       <style>
         .main-grid-container {
           margin: 3rem 0;
@@ -66,19 +83,19 @@ const panelHtml = (diagnostics: VulnerableDiagnostics) => {
           <p class="main-grid-item">/${source}/</p>
 
           <h4 class="main-grid-item">Status</h4>
-          <p class="main-grid-item">${diagnostics.status}</p>
+          <p class="main-grid-item">${status}</p>
         
           <h4 class="main-grid-item">Complexity</h4>
-          <p class="main-grid-item">${diagnostics.complexity.summary}</p>
+          <p class="main-grid-item">${complexity}</p>
 
           <h4 class="main-grid-item">Attack string</h4>
-          <p class="main-grid-item">${diagnostics.attack.pattern}</p>
+          <p class="main-grid-item">${attack}</p>
 
           <h4 class="main-grid-item">JavaScript example</h4>
-          <p class="main-grid-item">/${source}/.test(${diagnostics.attack.pattern});</p>
+          <p class="main-grid-item">/${source}/.test(${attack});</p>
         </main>
 
-        <p>more information: <a ref="_blank" href="https://makenowjust-labs.github.io/recheck/playground/">recheck playground</a></p>
+        <p>more information: <a target="_blank" href="https://makenowjust-labs.github.io/recheck/playground/">recheck playground</a></p>
       </body>
     </html>
   `;
