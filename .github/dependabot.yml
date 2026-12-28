@@ -9,6 +9,7 @@ updates:
     groups:
       dev-dependencies:
         dependency-type: development
+        update-types: [minor, patch]
     ignore:
       # 対応する VS Code の最低バージョンに合わせて手動で上げる
       - dependency-name: "@types/vscode"
