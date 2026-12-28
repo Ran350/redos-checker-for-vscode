@@ -159,7 +159,7 @@ test("Restricted Mode でも動作する", async () => {
   const page = await openWith("/^(a+)+$/i", { trusted: false });
   await expect(page.getByText("Restricted Mode").first()).toBeVisible();
   await rightClickSelection(page);
-  await page.getByRole("menuitem", { name: COMMAND }).click();
+  await runFromMenu(page);
 
   const panel = page
     .frameLocator("iframe.webview")
