@@ -2,7 +2,7 @@
   "name": "redos-checker-for-vscode",
   "displayName": "ReDoS Checker for VSCode",
   "description": "VSCode extension to detect vulnerable regular expressions",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "Ran350",
   "icon": "image/icon.png",
   "engines": {
