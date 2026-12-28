@@ -47,12 +47,10 @@
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "pretest": "npm run compile && npm run lint",
     "lint": "eslint src e2e",
     "check-format": "prettier --check src e2e playwright.config.ts",
-    "test": "vscode-test",
-    "pretest:e2e": "vsce package -o e2e.vsix",
-    "test:e2e": "playwright test"
+    "test": "npm run compile && npm run lint && vscode-test",
+    "test:e2e": "vsce package -o e2e.vsix && playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
@@ -62,7 +60,7 @@
     "@typescript-eslint/eslint-plugin": "^8.77.0",
     "@typescript-eslint/parser": "^8.77.0",
     "@vscode/test-cli": "^0.0.16",
-    "@vscode/test-electron": "^3.1.0",
+    "@vscode/test-electron": "^4.0.0",
     "@vscode/vsce": "^4.1.1",
     "eslint": "^10.17.0",
     "prettier": "^3.10.3",
@@ -70,5 +68,17 @@
   },
   "dependencies": {
     "recheck": "^4.6.2"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "npm",
+      "version": ">=11.10.0",
+      "onFail": "warn"
+    }
   }
 }

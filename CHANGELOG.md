@@ -6,6 +6,10 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
+### Added
+
+- Support Restricted Mode (untrusted workspaces).
+
 ### Fixed
 
 - Parse `/pattern/flags` selections. Vulnerable patterns selected with slashes were reported as safe.

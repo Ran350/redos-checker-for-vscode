@@ -35,9 +35,14 @@ test.beforeAll(async () => {
   );
 });
 
-const openWith = async (content: string): Promise<Page> => {
+const openWith = async (
+  content: string,
+  { trusted = true } = {}
+): Promise<Page> => {
   workDir = fs.mkdtempSync(path.join(os.tmpdir(), "redos-e2e-"));
-  const file = path.join(workDir, "sample.txt");
+  const folder = path.join(workDir, "workspace");
+  fs.mkdirSync(folder);
+  const file = path.join(folder, "sample.txt");
   fs.writeFileSync(file, content);
 
   const userDir = path.join(workDir, "user-data", "User");
@@ -52,6 +57,7 @@ const openWith = async (content: string): Promise<Page> => {
       "telemetry.telemetryLevel": "off",
       "update.mode": "none",
       "chat.disableAIFeatures": true,
+      "security.workspace.trust.startupPrompt": "never",
     })
   );
 
@@ -60,11 +66,12 @@ const openWith = async (content: string): Promise<Page> => {
     args: [
       "--no-sandbox",
       "--disable-gpu",
-      "--disable-workspace-trust",
+      ...(trusted ? ["--disable-workspace-trust"] : []),
       "--skip-welcome",
       "--skip-release-notes",
       `--extensions-dir=${extensionsDir}`,
       `--user-data-dir=${path.join(workDir, "user-data")}`,
+      folder,
       file,
     ],
   });
@@ -146,4 +153,16 @@ test("未選択ならメニューに表示しない", async () => {
 
   await expect(page.getByRole("menuitem").first()).toBeVisible();
   await expect(page.getByRole("menuitem", { name: COMMAND })).toHaveCount(0);
+});
+
+test("Restricted Mode でも動作する", async () => {
+  const page = await openWith("/^(a+)+$/i", { trusted: false });
+  await expect(page.getByText("Restricted Mode").first()).toBeVisible();
+  await rightClickSelection(page);
+  await runFromMenu(page);
+
+  const panel = page
+    .frameLocator("iframe.webview")
+    .frameLocator("iframe#active-frame");
+  await expect(panel.getByText("vulnerable", { exact: true })).toBeVisible();
 });

@@ -20,3 +20,5 @@ node_modules/**
 e2e/**
 test-results/**
 SECURITY.md
+.npmrc
+.node-version
