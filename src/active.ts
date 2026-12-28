@@ -1,5 +1,6 @@
-import { VulnerableDiagnostics, checkSync } from "recheck";
+import type { VulnerableDiagnostics } from "recheck";
 import * as vscode from "vscode";
+import { checkRegex } from "./regex";
 
 export const onActiveEvent = () => {
   const editor = vscode.window.activeTextEditor;
@@ -16,21 +17,23 @@ export const onActiveEvent = () => {
     return;
   }
 
-  const diagnostics = checkSync(regex, "");
+  const diagnostics = checkRegex(regex);
 
   if (diagnostics.status === "vulnerable") {
     const panel = vscode.window.createWebviewPanel(
       "ReDoS Checker",
       "ReDoS Checker",
       vscode.ViewColumn.Two,
-      {}
+      { enableScripts: false }
     );
     panel.webview.html = panelHtml(diagnostics);
   }
 
   if (diagnostics.status === "safe") {
-    const message = `The regular expression \`${regex}\` is safe`;
-    vscode.window.showInformationMessage(message);
+    // 通知には固定の文言を表示する
+    vscode.window.showInformationMessage(
+      "The selected regular expression is safe"
+    );
   }
 
   if (diagnostics.status === "unknown") {
@@ -38,11 +41,26 @@ export const onActiveEvent = () => {
   }
 };
 
+const escapeHtml = (value: string) =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
 const panelHtml = (diagnostics: VulnerableDiagnostics) => {
-  // 先頭か末尾に / がある場合は削除
-  const source = diagnostics.source.replace(/^\//g, "").replace(/\/$/g, "");
+  const source = escapeHtml(diagnostics.source);
+  const flags = escapeHtml(diagnostics.flags);
+  const status = escapeHtml(diagnostics.status);
+  const complexity = escapeHtml(diagnostics.complexity.summary);
+  const attack = escapeHtml(diagnostics.attack.pattern);
   return `
+    <!DOCTYPE html>
     <html>
+      <head>
+        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';">
+      </head>
       <style>
         .main-grid-container {
           margin: 3rem 0;
@@ -63,22 +81,22 @@ const panelHtml = (diagnostics: VulnerableDiagnostics) => {
 
         <main class="main-grid-container">
           <h4 class="main-grid-item">Input</h4>
-          <p class="main-grid-item">/${source}/</p>
+          <p class="main-grid-item">/${source}/${flags}</p>
 
           <h4 class="main-grid-item">Status</h4>
-          <p class="main-grid-item">${diagnostics.status}</p>
+          <p class="main-grid-item">${status}</p>
         
           <h4 class="main-grid-item">Complexity</h4>
-          <p class="main-grid-item">${diagnostics.complexity.summary}</p>
+          <p class="main-grid-item">${complexity}</p>
 
           <h4 class="main-grid-item">Attack string</h4>
-          <p class="main-grid-item">${diagnostics.attack.pattern}</p>
+          <p class="main-grid-item">${attack}</p>
 
           <h4 class="main-grid-item">JavaScript example</h4>
-          <p class="main-grid-item">/${source}/.test(${diagnostics.attack.pattern});</p>
+          <p class="main-grid-item">/${source}/${flags}.test(${attack});</p>
         </main>
 
-        <p>more information: <a ref="_blank" href="https://makenowjust-labs.github.io/recheck/playground/">recheck playground</a></p>
+        <p>more information: <a target="_blank" href="https://makenowjust-labs.github.io/recheck/playground/">recheck playground</a></p>
       </body>
     </html>
   `;
