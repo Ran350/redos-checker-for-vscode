@@ -90,6 +90,15 @@ const rightClickSelection = async (page: Page) => {
   await text.click({ button: "right" });
 };
 
+// 開いた直後のクリックは VS Code に無視されることがあるため、閉じるまで繰り返す
+const runFromMenu = async (page: Page) => {
+  const item = page.getByRole("menuitem", { name: COMMAND });
+  await expect(async () => {
+    await item.click({ timeout: 2_000 });
+    await expect(item).toHaveCount(0, { timeout: 1_000 });
+  }).toPass();
+};
+
 test.afterEach(async ({}, testInfo) => {
   if (testInfo.status !== testInfo.expectedStatus) {
     const page = app?.windows()[0];
@@ -101,7 +110,7 @@ test.afterEach(async ({}, testInfo) => {
 test("vulnerable な正規表現は結果パネルを表示する", async () => {
   const page = await openWith("/^(a+)+$/i");
   await rightClickSelection(page);
-  await page.getByRole("menuitem", { name: COMMAND }).click();
+  await runFromMenu(page);
 
   const panel = page
     .frameLocator("iframe.webview")
@@ -113,7 +122,7 @@ test("vulnerable な正規表現は結果パネルを表示する", async () => 
 test("結果パネルは選択文字列を HTML として解釈しない", async () => {
   const page = await openWith('(a+)+$|<img src="x">');
   await rightClickSelection(page);
-  await page.getByRole("menuitem", { name: COMMAND }).click();
+  await runFromMenu(page);
 
   const panel = page
     .frameLocator("iframe.webview")
@@ -127,7 +136,7 @@ test("結果パネルは選択文字列を HTML として解釈しない", async
 test("safe な正規表現は通知だけを表示する", async () => {
   const page = await openWith("/^a+$/");
   await rightClickSelection(page);
-  await page.getByRole("menuitem", { name: COMMAND }).click();
+  await runFromMenu(page);
 
   await expect(
     page.getByText("The selected regular expression is safe").first()
