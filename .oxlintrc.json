@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    "curly": "error",
+    "eqeqeq": "error",
+    "no-throw-literal": "error"
+  },
+  "overrides": [
+    {
+      "files": ["e2e/**"],
+      "rules": {
+        // Playwright はフィクスチャを使わない場合も {} が必要
+        "no-empty-pattern": "off"
+      }
+    }
+  ]
+}
