@@ -47,12 +47,10 @@
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "pretest": "npm run compile && npm run lint",
     "lint": "eslint src e2e",
     "check-format": "prettier --check src e2e playwright.config.ts",
-    "test": "vscode-test",
-    "pretest:e2e": "vsce package -o e2e.vsix",
-    "test:e2e": "playwright test"
+    "test": "npm run compile && npm run lint && vscode-test",
+    "test:e2e": "vsce package -o e2e.vsix && playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
@@ -70,5 +68,10 @@
   },
   "dependencies": {
     "recheck": "^4.6.2"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
   }
 }
