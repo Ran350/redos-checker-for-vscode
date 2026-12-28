@@ -1,0 +1,30 @@
+name: Dependabot auto-merge
+
+on: pull_request
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'Ran350/redos-checker-for-vscode'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # 必須チェックが通った時点でマージされる。メジャー更新は手動で判断する
+      - name: Enable auto-merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          commits=$(gh pr view "$PR_URL" --json commits --jq '.commits[] | .messageBody')
+          if ! grep -q '^updated-dependencies:' <<< "$commits"; then
+            echo "::notice::Dependabot の更新情報がないため手動で確認してください"
+          elif grep -q 'update-type: version-update:semver-major' <<< "$commits"; then
+            echo "::notice::メジャー更新のため手動で確認してください"
+          else
+            gh pr merge "$PR_URL" --auto --squash --match-head-commit "$HEAD_SHA"
+          fi
