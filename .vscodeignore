@@ -17,3 +17,6 @@ node_modules/**
 !node_modules/recheck/package.json
 !node_modules/recheck/LICENSE
 !node_modules/recheck/lib/browser.js
+e2e/**
+test-results/**
+SECURITY.md

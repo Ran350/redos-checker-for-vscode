@@ -4,7 +4,7 @@ import tsParser from "@typescript-eslint/parser";
 export default [
   { ignores: ["out/**", "dist/**", "**/*.d.ts"] },
   {
-    files: ["src/**/*.ts"],
+    files: ["src/**/*.ts", "e2e/**/*.ts"],
     languageOptions: { parser: tsParser },
     plugins: { "@typescript-eslint": tsPlugin },
     rules: {
