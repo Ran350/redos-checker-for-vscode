@@ -1,5 +1,6 @@
-import { VulnerableDiagnostics, checkSync } from "recheck";
+import type { VulnerableDiagnostics } from "recheck";
 import * as vscode from "vscode";
+import { checkRegex } from "./regex";
 
 export const onActiveEvent = () => {
   const editor = vscode.window.activeTextEditor;
@@ -16,7 +17,7 @@ export const onActiveEvent = () => {
     return;
   }
 
-  const diagnostics = checkSync(regex, "");
+  const diagnostics = checkRegex(regex);
 
   if (diagnostics.status === "vulnerable") {
     const panel = vscode.window.createWebviewPanel(
@@ -49,10 +50,8 @@ const escapeHtml = (value: string) =>
     .replace(/'/g, "&#39;");
 
 const panelHtml = (diagnostics: VulnerableDiagnostics) => {
-  // 先頭か末尾に / がある場合は削除
-  const source = escapeHtml(
-    diagnostics.source.replace(/^\//g, "").replace(/\/$/g, "")
-  );
+  const source = escapeHtml(diagnostics.source);
+  const flags = escapeHtml(diagnostics.flags);
   const status = escapeHtml(diagnostics.status);
   const complexity = escapeHtml(diagnostics.complexity.summary);
   const attack = escapeHtml(diagnostics.attack.pattern);
@@ -82,7 +81,7 @@ const panelHtml = (diagnostics: VulnerableDiagnostics) => {
 
         <main class="main-grid-container">
           <h4 class="main-grid-item">Input</h4>
-          <p class="main-grid-item">/${source}/</p>
+          <p class="main-grid-item">/${source}/${flags}</p>
 
           <h4 class="main-grid-item">Status</h4>
           <p class="main-grid-item">${status}</p>
@@ -94,7 +93,7 @@ const panelHtml = (diagnostics: VulnerableDiagnostics) => {
           <p class="main-grid-item">${attack}</p>
 
           <h4 class="main-grid-item">JavaScript example</h4>
-          <p class="main-grid-item">/${source}/.test(${attack});</p>
+          <p class="main-grid-item">/${source}/${flags}.test(${attack});</p>
         </main>
 
         <p>more information: <a target="_blank" href="https://makenowjust-labs.github.io/recheck/playground/">recheck playground</a></p>
